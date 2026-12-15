@@ -180,7 +180,8 @@ public class MapModel : DbModel
 
     public string? GetTrackmaniaIoUrl()
     {
-        if (!Game.IsTM2020() || Campaign?.LeaderboardUid is null)
+        // The leaderboard page works with just the map UID, the campaign only tells it's a map tracked from Nadeo
+        if (!Game.IsTM2020() || Campaign is null)
         {
             return null;
         }

@@ -398,7 +398,7 @@ public class RefreshTM2020Service : RefreshService
             {
                 var wrModel = await AddWorldRecordAsync(wr, previousWr, login, mapModel, cancellationToken);
 
-                if (mapModel.Campaign is null || DateTime.UtcNow - mapModel.Campaign.PublishedOn >= TimeSpan.FromDays(7))
+                if (!IsInFirstWeekAfterRelease(mapModel))
                 {
                     await ReportWorldRecordAsync(wrModel, removedWrs, wrScope, cancellationToken);
                 }
@@ -409,7 +409,7 @@ public class RefreshTM2020Service : RefreshService
             }
         }
         
-        if (diffForReporting is not null && (mapModel.Campaign is null || DateTime.UtcNow - mapModel.Campaign.PublishedOn >= TimeSpan.FromDays(7)))
+        if (diffForReporting is not null && !IsInFirstWeekAfterRelease(mapModel))
         {
             await ReportDifferencesAsync(diffForReporting,
                                          currentRecordsWithoutCheated.ToDictionary(x => x.PlayerId),
@@ -418,6 +418,14 @@ public class RefreshTM2020Service : RefreshService
                                          changesScope,
                                          cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// Campaign maps are not reported (and only the WR ghost is downloaded) during the first week after their campaign's release.
+    /// </summary>
+    private static bool IsInFirstWeekAfterRelease(MapModel map)
+    {
+        return map.Campaign is not null && DateTime.UtcNow - map.Campaign.PublishedOn < TimeSpan.FromDays(7);
     }
 
     private void LogDifferences(LeaderboardChanges<Guid> diff)
@@ -536,8 +544,7 @@ public class RefreshTM2020Service : RefreshService
         foreach (var rec in recordDetails)
         {
             // If its not WR and it's been less than 7 days, skip downloading the ghost
-            if (firstPlayer is not null && firstPlayer.PlayerId != rec.AccountId && mapModel.Campaign is not null
-                && DateTime.UtcNow - mapModel.Campaign.PublishedOn < TimeSpan.FromDays(7))
+            if (firstPlayer is not null && firstPlayer.PlayerId != rec.AccountId && IsInFirstWeekAfterRelease(mapModel))
             {
                 continue;
             }
@@ -557,7 +564,7 @@ public class RefreshTM2020Service : RefreshService
     private async Task DownloadMissingGhostsAsync(MapModel map, IEnumerable<TM2020Record> records, CancellationToken cancellationToken)
     {
         // Don't allow missing ghost download in the first 7 days
-        if (map.Campaign is not null && DateTime.UtcNow - map.Campaign.PublishedOn < TimeSpan.FromDays(7))
+        if (IsInFirstWeekAfterRelease(map))
         {
             return;
         }

@@ -98,10 +98,20 @@ public class AcquireLearnCampaignsJob : IJob
                                                                  int delay,
                                                                  CancellationToken cancellationToken)
     {
-        var campaignModel = await _wrUnitOfWork.Campaigns.GetOrAddAsync(x => x.LeaderboardUid == campaign.LeaderboardGroupUid, () => new CampaignModel
+        // Learn campaigns may come without a leaderboard group, the season UID identifies them then.
+        // A null key must never be used, as it would match any other campaign without a leaderboard UID.
+        var leaderboardUid = string.IsNullOrEmpty(campaign.LeaderboardGroupUid) ? campaign.SeasonUid : campaign.LeaderboardGroupUid;
+
+        if (string.IsNullOrEmpty(leaderboardUid))
+        {
+            _logger.LogWarning("{name} learn campaign (ID {id}) has no leaderboard group or season UID, skipping.", campaign.Name, campaign.Id);
+            return [];
+        }
+
+        var campaignModel = await _wrUnitOfWork.Campaigns.GetOrAddAsync(x => x.LeaderboardUid == leaderboardUid, () => new CampaignModel
         {
             Game = game,
-            LeaderboardUid = campaign.LeaderboardGroupUid,
+            LeaderboardUid = leaderboardUid,
             Name = campaign.Name,
             PublishedOn = (campaign.PublicationTimestamp ?? campaign.StartTimestamp).UtcDateTime
         }, cancellationToken);
@@ -153,6 +163,12 @@ public class AcquireLearnCampaignsJob : IJob
                 UpdatedOn = DateTime.UtcNow,
                 MapId = map.MapId
             }, cancellationToken);
+
+            // Repair maps that were stored without a properly identified campaign
+            if (mapModel.Campaign?.LeaderboardUid is null)
+            {
+                mapModel.Campaign = campaignModel;
+            }
 
             _logger.LogInformation("{name} map model retrieved/created. Checking the map file...", mapModel.DeformattedName);
 
