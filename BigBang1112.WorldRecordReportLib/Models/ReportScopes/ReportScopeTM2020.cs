@@ -12,4 +12,7 @@ public record ReportScopeTM2020 : ReportScope
 
     [ReportScopeExplanation("Reports every tracked event happening on the training maps of TM2020", DisplayName = "Training maps")]
     public ReportScopeTM2020TrainingMaps? TrainingMaps { get; init; }
+
+    [ReportScopeExplanation("Reports every tracked event happening on the learn maps of TM2020", DisplayName = "Learn maps")]
+    public ReportScopeTM2020LearnMaps? LearnMaps { get; init; }
 }

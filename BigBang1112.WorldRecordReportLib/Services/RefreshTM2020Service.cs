@@ -20,6 +20,8 @@ public class RefreshTM2020Service : RefreshService
     private const string ScopePreviousCampaignsChanges = $"{nameof(ReportScopeSet.TM2020)}:{nameof(ReportScopeTM2020.PreviousCampaigns)}:{nameof(ReportScopeTM2020PreviousCampaigns.Changes)}";
     private const string ScopeTrainingMapsWR = $"{nameof(ReportScopeSet.TM2020)}:{nameof(ReportScopeTM2020.TrainingMaps)}:{nameof(ReportScopeTM2020TrainingMaps.WR)}";
     private const string ScopeTrainingMapsChanges = $"{nameof(ReportScopeSet.TM2020)}:{nameof(ReportScopeTM2020.TrainingMaps)}:{nameof(ReportScopeTM2020TrainingMaps.Changes)}";
+    private const string ScopeLearnMapsWR = $"{nameof(ReportScopeSet.TM2020)}:{nameof(ReportScopeTM2020.LearnMaps)}:{nameof(ReportScopeTM2020LearnMaps.WR)}";
+    private const string ScopeLearnMapsChanges = $"{nameof(ReportScopeSet.TM2020)}:{nameof(ReportScopeTM2020.LearnMaps)}:{nameof(ReportScopeTM2020LearnMaps.Changes)}";
 
     private readonly RefreshScheduleService _refreshSchedule;
     private readonly RecordStorageService _recordStorageService;
@@ -89,6 +91,19 @@ public class RefreshTM2020Service : RefreshService
         }
 
         await RefreshAsync(map, forceUpdate, ScopeTrainingMapsWR, ScopeTrainingMapsChanges, cancellationToken);
+    }
+
+    public async Task RefreshLearnMapsAsync(bool forceUpdate = false, CancellationToken cancellationToken = default)
+    {
+        var map = _refreshSchedule.NextTM2020LearnMap();
+
+        if (map is null)
+        {
+            _logger.LogInformation("Skipping the TM2020 learn maps refresh. No maps found.");
+            return;
+        }
+
+        await RefreshAsync(map, forceUpdate, ScopeLearnMapsWR, ScopeLearnMapsChanges, cancellationToken);
     }
 
     public async Task RefreshAsync(MapModel map,

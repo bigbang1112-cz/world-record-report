@@ -248,8 +248,11 @@ public class RefreshTmxService : RefreshService
             return false;
         }
 
-        var activityHandled = map.LastActivityOn is not null
-            && tmxTrack.ActivityAt.Ticks - (tmxTrack.ActivityAt.Ticks % TimeSpan.TicksPerSecond) <= map.LastActivityOn.Value.Ticks;
+        var activityAt = tmxTrack.ActivityAt;
+
+        // A track without any activity has nothing new to process
+        var activityHandled = activityAt is null || (map.LastActivityOn is not null
+            && activityAt.Value.Ticks - (activityAt.Value.Ticks % TimeSpan.TicksPerSecond) <= map.LastActivityOn.Value.Ticks);
 
         if (activityHandled && !fullScan)
         {
@@ -260,7 +263,7 @@ public class RefreshTmxService : RefreshService
 
         // Mark the activity as handled only once everything above succeeded,
         // otherwise a failure would make the next run skip this activity for good
-        map.LastActivityOn = tmxTrack.ActivityAt.UtcDateTime;
+        map.LastActivityOn = activityAt?.UtcDateTime ?? map.LastActivityOn;
 
         await _wrUnitOfWork.SaveAsync();
 

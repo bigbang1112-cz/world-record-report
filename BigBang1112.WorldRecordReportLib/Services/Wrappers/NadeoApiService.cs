@@ -95,4 +95,23 @@ public class NadeoApiService : IHostedService, INadeoApiService
 
         return await _nadeoLiveServices.GetTopLeaderboardAsync(mapUid, groupId, length, offset, onlyWorld, cancellationToken);
     }
+
+    public async Task<CampaignCollection> GetLearnCampaignsAsync(int length = 50, int offset = 0, CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("HTTP request: LearnCampaigns (length={length}; offset={offset})", length, offset);
+
+        return await _nadeoLiveServices.GetLearnCampaignsAsync(length, offset, cancellationToken);
+    }
+
+    public async Task<ImmutableList<MapInfo>> GetMapInfosAsync(IEnumerable<string> mapUids, CancellationToken cancellationToken = default)
+    {
+        if (!mapUids.Any())
+        {
+            return ImmutableList<MapInfo>.Empty;
+        }
+
+        _logger.LogInformation("HTTP request: MapInfos (mapUids={mapUids})", string.Join(',', mapUids));
+
+        return await _nadeoServices.GetMapInfosAsync(mapUids, cancellationToken);
+    }
 }

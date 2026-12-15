@@ -14,6 +14,8 @@ public class RefreshScheduleService
     public int? CurrentTM2020PreviousCampaignsMap { get; private set; }
     public ReadOnlyCollection<MapModel>? TM2020TrainingMapCycle { get; private set; }
     public int? CurrentTM2020TrainingMap { get; private set; }
+    public ReadOnlyCollection<MapModel>? TM2020LearnMapCycle { get; private set; }
+    public int? CurrentTM2020LearnMap { get; private set; }
 
     public void SetupTM2Official(IEnumerable<MapGroupModel> mapGroups)
     {
@@ -33,6 +35,11 @@ public class RefreshScheduleService
     public void SetupTM2020TrainingMaps(IEnumerable<MapModel> maps)
     {
         TM2020TrainingMapCycle = new((maps as IList<MapModel>) ?? maps.ToList());
+    }
+
+    public void SetupTM2020LearnMaps(IEnumerable<MapModel> maps)
+    {
+        TM2020LearnMapCycle = new((maps as IList<MapModel>) ?? maps.ToList());
     }
 
     public MapGroupModel? NextTM2OfficialMapGroup()
@@ -81,5 +88,17 @@ public class RefreshScheduleService
         CurrentTM2020TrainingMap = (CurrentTM2020TrainingMap + 1) % TM2020TrainingMapCycle.Count ?? 0;
 
         return TM2020TrainingMapCycle[CurrentTM2020TrainingMap.Value];
+    }
+
+    public MapModel? NextTM2020LearnMap()
+    {
+        if (TM2020LearnMapCycle is null || TM2020LearnMapCycle.Count == 0)
+        {
+            return null;
+        }
+
+        CurrentTM2020LearnMap = (CurrentTM2020LearnMap + 1) % TM2020LearnMapCycle.Count ?? 0;
+
+        return TM2020LearnMapCycle[CurrentTM2020LearnMap.Value];
     }
 }

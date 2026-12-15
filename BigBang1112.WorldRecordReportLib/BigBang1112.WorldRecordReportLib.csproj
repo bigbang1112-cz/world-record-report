@@ -28,10 +28,10 @@
   <ItemGroup>
     <PackageReference Include="GBX.NET" Version="2.5.1" />
     <PackageReference Include="Humanizer.Core" Version="3.0.8" />
-    <PackageReference Include="ManiaAPI.NadeoAPI" Version="2.8.1" />
-    <PackageReference Include="ManiaAPI.TMX" Version="2.8.0" />
-    <PackageReference Include="ManiaAPI.TrackmaniaAPI" Version="2.7.0" />
-    <PackageReference Include="ManiaAPI.TrackmaniaIO" Version="2.7.0" />
+    <PackageReference Include="ManiaAPI.NadeoAPI" Version="2.12.0" />
+    <PackageReference Include="ManiaAPI.TMX" Version="2.11.0" />
+    <PackageReference Include="ManiaAPI.TrackmaniaAPI" Version="2.11.0" />
+    <PackageReference Include="ManiaAPI.TrackmaniaIO" Version="2.12.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.12">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

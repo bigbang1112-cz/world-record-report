@@ -1,7 +1,6 @@
 ﻿using BigBang1112.WorldRecordReportLib.Enums;
 using Microsoft.Extensions.Logging;
 using Quartz;
-using System.Security.Cryptography;
 using TmEssentials;
 using ManiaAPI.TrackmaniaIO;
 using BigBang1112.WorldRecordReportLib.Services.Wrappers;
@@ -131,26 +130,8 @@ public class AcquireNewOfficialCampaignsJob : IJob
                 _logger.LogInformation("Login model of '{nickname}' ({name}) received.", loginModel.Nickname, loginModel.Name);
             }
 
-            var thumbnailGuid = default(Guid);
-            var downloadGuid = default(Guid);
-
-            foreach (var segment in new Uri(map.ThumbnailUrl).Segments.Reverse())
-            {
-                if (Guid.TryParse(segment.Length > 36 ? segment[..36] : segment, out var guid))
-                {
-                    thumbnailGuid = guid;
-                    break;
-                }
-            }
-
-            foreach (var segment in new Uri(map.FileUrl).Segments.Reverse())
-            {
-                if (Guid.TryParse(segment.Length > 36 ? segment[..36] : segment, out var guid))
-                {
-                    downloadGuid = guid;
-                    break;
-                }
-            }
+            var thumbnailGuid = TM2020MapFileHelper.ParseGuidFromUrl(map.ThumbnailUrl);
+            var downloadGuid = TM2020MapFileHelper.ParseGuidFromUrl(map.FileUrl);
 
             var mapModel = await _wrUnitOfWork.Maps.GetOrAddAsync(x => string.Equals(x.MapUid, map.MapUid), () => new MapModel
             {
@@ -189,67 +170,7 @@ public class AcquireNewOfficialCampaignsJob : IJob
 
     internal async Task<bool> CheckMapDataAsync(Map map, MapModel mapModel, CancellationToken cancellationToken)
     {
-        if (mapModel.FileLastModifiedOn is null || mapModel.MapId is null)
-        {
-            return await ProcessMapDataAsync(map, mapModel, cancellationToken);
-        }
-        
         var http = _httpFactory.CreateClient("resilient");
-        using var headResponse = await http.HeadAsync(map.FileUrl, cancellationToken);
-
-        if (!headResponse.IsSuccessStatusCode)
-        {
-            _logger.LogWarning("{name} map file head check failed ({code}, {url}).", mapModel.DeformattedName, headResponse.StatusCode, map.FileUrl);
-            return false;
-        }
-
-        _logger.LogInformation("{name} map file head check successful.", mapModel.DeformattedName);
-
-        if (headResponse.Content.Headers.LastModified.HasValue)
-        {
-            var lastModified = headResponse.Content.Headers.LastModified.Value;
-
-            if (lastModified.UtcDateTime > mapModel.FileLastModifiedOn)
-            {
-                return await ProcessMapDataAsync(map, mapModel, cancellationToken);
-            }
-        }
-
-        return false;
-    }
-
-    internal async Task<bool> ProcessMapDataAsync(Map map, MapModel mapModel, CancellationToken cancellationToken)
-    {
-        var http = _httpFactory.CreateClient("resilient");
-        using var response = await http.GetAsync(map.FileUrl, cancellationToken);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            _logger.LogWarning("{name} map file download failed ({code}, {url}).", mapModel.DeformattedName, response.StatusCode, map.FileUrl);
-            return false;
-        }
-
-        _logger.LogInformation("{name} map file download successful. Calculating checksum...", mapModel.DeformattedName);
-
-        using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var sha256 = SHA256.Create();
-
-        mapModel.Checksum = sha256.ComputeHash(stream);
-
-        _logger.LogInformation("{name} map file checksum: {checksum}", mapModel.DeformattedName, BitConverter.ToString(mapModel.Checksum));
-
-        if (response.Content.Headers.LastModified.HasValue)
-        {
-            mapModel.FileLastModifiedOn = response.Content.Headers.LastModified.Value.UtcDateTime;
-            _logger.LogInformation("{name} map file last modified on: {lastModified}", mapModel.DeformattedName, mapModel.FileLastModifiedOn);
-        }
-        else
-        {
-            _logger.LogWarning("{name} map file last modified on not found.", mapModel.DeformattedName);
-        }
-
-        mapModel.MapId = map.MapId;
-
-        return true;
+        return await TM2020MapFileHelper.CheckMapDataAsync(http, _logger, map.FileUrl, map.MapId, mapModel, cancellationToken);
     }
 }

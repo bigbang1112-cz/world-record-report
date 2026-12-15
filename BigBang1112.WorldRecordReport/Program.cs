@@ -72,9 +72,9 @@ builder.Services.AddScoped<IGhostService, GhostService>();
 builder.Services.AddScoped<ReportService>();
 
 builder.Services.AddSingleton(provider => 
-    new NadeoServices(provider.GetRequiredService<IHttpClientFactory>().CreateClient("resilient"), new()));
+    new NadeoServices(provider.GetRequiredService<IHttpClientFactory>().CreateClient("resilient"), new NadeoAPIHandler()));
 builder.Services.AddSingleton(provider =>
-    new NadeoLiveServices(provider.GetRequiredService<IHttpClientFactory>().CreateClient("resilient"), new()));
+    new NadeoLiveServices(provider.GetRequiredService<IHttpClientFactory>().CreateClient("resilient"), new NadeoAPIHandler()));
 builder.Services.AddSingleton(provider =>
     new TrackmaniaAPI(provider.GetRequiredService<IHttpClientFactory>().CreateClient("resilient"), new()));
 builder.Services.AddSingleton(provider =>
@@ -101,10 +101,12 @@ builder.Services.AddQuartz(q =>
     q.AddIntervalTrigger<RefreshTM2020CurrentCampaignJob>(config);
     q.AddIntervalTrigger<RefreshTM2020PreviousCampaignsJob>(config);
     q.AddIntervalTrigger<RefreshTM2020TrainingMapsJob>(config);
+    q.AddIntervalTrigger<RefreshTM2020LearnMapsJob>(config);
     q.AddIntervalTrigger<RefreshTM2OfficialJob>(config);
     q.AddIntervalTrigger<RefreshTmxOfficialJob>(config);
     q.AddIntervalTrigger<CleanupTmxRemovedWorldRecordsJob>(config);
     q.AddDailyTrigger<AcquireNewOfficialCampaignsJob>(TimeOfDay.HourAndMinuteOfDay(17, 2), config, timezone: TimeZoneInfo.Local);
+    q.AddDailyTrigger<AcquireLearnCampaignsJob>(TimeOfDay.HourAndMinuteOfDay(17, 32), config, offset: TimeSpan.FromMinutes(1), timezone: TimeZoneInfo.Local);
 });
 
 // ASP.NET Core hosting
