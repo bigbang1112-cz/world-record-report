@@ -3,6 +3,7 @@ using System;
 using BigBang1112.WorldRecordReportLib.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
@@ -16,14 +17,21 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.3")
+                .HasAnnotation("ProductVersion", "9.0.12")
+                .HasAnnotation("Proxies:ChangeTracking", false)
+                .HasAnnotation("Proxies:CheckEquality", false)
+                .HasAnnotation("Proxies:LazyLoading", true)
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
+
+            MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.AltReplayModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddedOn")
                         .HasColumnType("datetime");
@@ -53,6 +61,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<Guid>("Guid")
                         .HasColumnType("char(36)");
 
@@ -65,6 +75,11 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ClubId")
                         .HasColumnType("int");
 
                     b.Property<int>("GameId")
@@ -96,6 +111,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<ulong>("MessageId")
                         .HasColumnType("bigint unsigned");
@@ -132,6 +149,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("AccountId")
                         .HasColumnType("int");
@@ -170,6 +189,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<byte[]>("Color")
                         .IsRequired()
@@ -271,6 +292,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("DisplayName")
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
@@ -341,6 +364,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<DateTime>("IgnoredOn")
                         .HasColumnType("datetime");
 
@@ -365,6 +390,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("Login")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -380,6 +407,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("IgnoredOn")
                         .HasColumnType("datetime");
@@ -399,6 +428,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("GameId")
                         .HasColumnType("int");
@@ -436,6 +467,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("DisplayName")
                         .HasColumnType("longtext");
 
@@ -460,11 +493,43 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.ToTable("MapGroups");
                 });
 
+            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.MapModeModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MapModes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Race"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Stunts"
+                        });
+                });
+
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.MapModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("AddedOn")
                         .HasColumnType("datetime");
@@ -572,39 +637,13 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.ToTable("Maps");
                 });
 
-            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.MapModeModel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("MapModes");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Race"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "Stunts"
-                        });
-                });
-
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.NicknameChangeModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("LoginId")
                         .HasColumnType("int");
@@ -624,33 +663,13 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.ToTable("NicknameChanges");
                 });
 
-            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordCountModel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("Before")
-                        .HasColumnType("datetime");
-
-                    b.Property<int>("Count")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MapId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MapId");
-
-                    b.ToTable("RecordCounts2");
-                });
-
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordChangeModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<short>("Count")
                         .HasColumnType("smallint");
@@ -671,11 +690,61 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.ToTable("RecordChanges");
                 });
 
+            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordCountModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Before")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MapId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MapId");
+
+                    b.ToTable("RecordCounts2");
+                });
+
+            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetChangeModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DrivenAfter")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("DrivenBefore")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("MapId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MapId");
+
+                    b.ToTable("RecordSetChanges");
+                });
+
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetDetailedChangeModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime?>("DrivenBefore")
                         .HasColumnType("datetime");
@@ -711,33 +780,13 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.ToTable("RecordSetDetailedChanges");
                 });
 
-            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetChangeModel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("DrivenAfter")
-                        .HasColumnType("datetime");
-
-                    b.Property<DateTime>("DrivenBefore")
-                        .HasColumnType("datetime");
-
-                    b.Property<int>("MapId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MapId");
-
-                    b.ToTable("RecordSetChanges");
-                });
-
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RefreshLoopModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("DisplayName")
                         .HasMaxLength(255)
@@ -761,6 +810,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<Guid>("Guid")
                         .HasColumnType("char(36)");
@@ -802,6 +853,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<Guid>("Guid")
                         .HasColumnType("char(36)");
 
@@ -832,6 +885,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("AuthorId")
                         .HasColumnType("int");
 
@@ -857,6 +912,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<Guid>("Guid")
                         .HasColumnType("char(36)");
 
@@ -880,6 +937,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime?>("JoinedOn")
                         .HasColumnType("datetime");
@@ -909,6 +968,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("DisplayName")
                         .HasColumnType("longtext");
@@ -963,6 +1024,8 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("DrivenOn")
                         .HasColumnType("datetime");
@@ -1198,6 +1261,17 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Navigation("Login");
                 });
 
+            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordChangeModel", b =>
+                {
+                    b.HasOne("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetChangeModel", "RecordSetChange")
+                        .WithMany("RecordChanges")
+                        .HasForeignKey("RecordSetChangeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RecordSetChange");
+                });
+
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordCountModel", b =>
                 {
                     b.HasOne("BigBang1112.WorldRecordReportLib.Models.Db.MapModel", "Map")
@@ -1209,15 +1283,15 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                     b.Navigation("Map");
                 });
 
-            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordChangeModel", b =>
+            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetChangeModel", b =>
                 {
-                    b.HasOne("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetChangeModel", "RecordSetChange")
-                        .WithMany("RecordChanges")
-                        .HasForeignKey("RecordSetChangeId")
+                    b.HasOne("BigBang1112.WorldRecordReportLib.Models.Db.MapModel", "Map")
+                        .WithMany("RecordSetChanges")
+                        .HasForeignKey("MapId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("RecordSetChange");
+                    b.Navigation("Map");
                 });
 
             modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetDetailedChangeModel", b =>
@@ -1235,17 +1309,6 @@ namespace BigBang1112.WorldRecordReportLib.Migrations
                         .IsRequired();
 
                     b.Navigation("Login");
-
-                    b.Navigation("Map");
-                });
-
-            modelBuilder.Entity("BigBang1112.WorldRecordReportLib.Models.Db.RecordSetChangeModel", b =>
-                {
-                    b.HasOne("BigBang1112.WorldRecordReportLib.Models.Db.MapModel", "Map")
-                        .WithMany("RecordSetChanges")
-                        .HasForeignKey("MapId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("Map");
                 });

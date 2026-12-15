@@ -11,6 +11,7 @@ public interface IMapRepo : IRepo<MapModel>
     Task<IEnumerable<MapModel>> GetByMultipleParamsAsync(string? mapName = null, string? env = null, string? title = null, string? authorLogin = null, string? authorNickname = null, int limit = 25, CancellationToken cancellationToken = default);
     Task<IEnumerable<MapModel>> GetByCampaignsThatAreOverAsync(Game game, CancellationToken cancellationToken = default);
     Task<IEnumerable<MapModel>> GetAllByCampaignLeaderboardUidAsync(string leaderboardUid, CancellationToken cancellationToken = default);
+    Task<IEnumerable<MapModel>> GetAllInClubCampaignsAsync(CancellationToken cancellationToken = default);
     Task<IEnumerable<string>> GetAllUidsLikeAsync(string value, int limit = 25, CancellationToken cancellationToken = default);
     Task<IEnumerable<string>> GetAllDeformattedNamesLikeAsync(string value, int limit = 25, CancellationToken cancellationToken = default);
     Task<IEnumerable<string>> GetAllAuthorLoginsLikeAsync(string value, int limit = 25, CancellationToken cancellationToken = default);

@@ -15,4 +15,7 @@ public record ReportScopeTM2020 : ReportScope
 
     [ReportScopeExplanation("Reports every tracked event happening on the learn maps of TM2020", DisplayName = "Learn maps")]
     public ReportScopeTM2020LearnMaps? LearnMaps { get; init; }
+
+    [ReportScopeExplanation("Reports every tracked event happening in the added Nadeo club campaigns of TM2020", DisplayName = "Nadeo club campaigns")]
+    public ReportScopeTM2020NadeoClubCampaigns? NadeoClubCampaigns { get; init; }
 }

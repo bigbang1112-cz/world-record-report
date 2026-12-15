@@ -16,6 +16,8 @@ public class RefreshScheduleService
     public int? CurrentTM2020TrainingMap { get; private set; }
     public ReadOnlyCollection<MapModel>? TM2020LearnMapCycle { get; private set; }
     public int? CurrentTM2020LearnMap { get; private set; }
+    public ReadOnlyCollection<MapModel>? TM2020ClubCampaignMapCycle { get; private set; }
+    public int? CurrentTM2020ClubCampaignMap { get; private set; }
 
     public void SetupTM2Official(IEnumerable<MapGroupModel> mapGroups)
     {
@@ -40,6 +42,11 @@ public class RefreshScheduleService
     public void SetupTM2020LearnMaps(IEnumerable<MapModel> maps)
     {
         TM2020LearnMapCycle = new((maps as IList<MapModel>) ?? maps.ToList());
+    }
+
+    public void SetupTM2020ClubCampaignMaps(IEnumerable<MapModel> maps)
+    {
+        TM2020ClubCampaignMapCycle = new((maps as IList<MapModel>) ?? maps.ToList());
     }
 
     public MapGroupModel? NextTM2OfficialMapGroup()
@@ -100,5 +107,19 @@ public class RefreshScheduleService
         CurrentTM2020LearnMap = (CurrentTM2020LearnMap + 1) % TM2020LearnMapCycle.Count ?? 0;
 
         return TM2020LearnMapCycle[CurrentTM2020LearnMap.Value];
+    }
+
+    public MapModel? NextTM2020ClubCampaignMap()
+    {
+        var cycle = TM2020ClubCampaignMapCycle; // The cycle can be replaced when a club campaign gets added
+
+        if (cycle is null || cycle.Count == 0)
+        {
+            return null;
+        }
+
+        CurrentTM2020ClubCampaignMap = (CurrentTM2020ClubCampaignMap + 1) % cycle.Count ?? 0;
+
+        return cycle[CurrentTM2020ClubCampaignMap.Value];
     }
 }

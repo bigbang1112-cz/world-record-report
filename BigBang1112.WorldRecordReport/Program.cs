@@ -61,6 +61,7 @@ builder.Services.AddScoped<IDiscordWebhookService, DiscordWebhookService>();
 builder.Services.AddScoped<ILeaderboardsManialinkService, LeaderboardsManialinkService>();
 builder.Services.AddScoped<RefreshTM2Service>();
 builder.Services.AddScoped<RefreshTM2020Service>();
+builder.Services.AddScoped<CustomCampaignImportService>();
 
 builder.Services.AddScoped<WrAuthService>();
 builder.Services.AddScoped<ITmxService, TmxService>();
@@ -102,6 +103,7 @@ builder.Services.AddQuartz(q =>
     q.AddIntervalTrigger<RefreshTM2020PreviousCampaignsJob>(config);
     q.AddIntervalTrigger<RefreshTM2020TrainingMapsJob>(config);
     q.AddIntervalTrigger<RefreshTM2020LearnMapsJob>(config);
+    q.AddIntervalTrigger<RefreshTM2020ClubCampaignsJob>(config);
     q.AddIntervalTrigger<RefreshTM2OfficialJob>(config);
     q.AddIntervalTrigger<RefreshTmxOfficialJob>(config);
     q.AddIntervalTrigger<CleanupTmxRemovedWorldRecordsJob>(config);

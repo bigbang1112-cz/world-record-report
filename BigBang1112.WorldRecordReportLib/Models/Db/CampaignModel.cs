@@ -16,6 +16,11 @@ public class CampaignModel : DbModel
     
     public bool IsOver { get; set; }
 
+    /// <summary>
+    /// Set for campaigns added as club campaigns, which are refreshed in the club campaigns cycle.
+    /// </summary>
+    public int? ClubId { get; set; }
+
     [Column(TypeName = "datetime")]
     public DateTime PublishedOn { get; set; }
 }

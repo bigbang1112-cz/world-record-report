@@ -138,4 +138,13 @@ public class MapRepo : Repo<MapModel>, IMapRepo
             .Where(x => x.Campaign != null && x.Campaign.LeaderboardUid == leaderboardUid)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IEnumerable<MapModel>> GetAllInClubCampaignsAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Maps
+            .Where(x => x.Campaign != null && x.Campaign.ClubId != null)
+            .OrderBy(x => x.Campaign!.Id)
+                .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+    }
 }
