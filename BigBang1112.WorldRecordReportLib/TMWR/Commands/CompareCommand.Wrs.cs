@@ -82,9 +82,10 @@ public partial class CompareCommand
 
             builder.AddField(isStunts ? "Score difference" : "Time difference", $"**` {(isStunts && diff > 0 ? "+" : "")}{diffStr} `**", inline: true);
 
-            var previousWrAge = wr1.PublishedOn - wr2.PublishedOn;
+            // Order of the GUIDs is arbitrary, so the span must not go negative
+            var timeSpan = (wr1.PublishedOn - wr2.PublishedOn).Duration();
 
-            builder.AddField("Time span between records", $"{(int)previousWrAge.TotalDays} days, {previousWrAge.Hours} hours, {previousWrAge.Minutes} minutes");
+            builder.AddField("Time span between records", $"{(int)timeSpan.TotalDays} days, {timeSpan.Hours} hours, {timeSpan.Minutes} minutes");
 
             builder.AddField("Map", $"{map.GetMdLinkHumanized()} by {map.GetAuthorNicknameMdLink()}");
             builder.ThumbnailUrl = map.GetThumbnailUrl();
