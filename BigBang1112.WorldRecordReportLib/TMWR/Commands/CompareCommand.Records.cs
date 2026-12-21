@@ -122,8 +122,10 @@ public partial class CompareCommand
                 _ = loginModels.TryGetValue(rec1.UserId, out var rec1LoginModel);
                 _ = loginModels.TryGetValue(rec2.UserId, out var rec2LoginModel);
 
-                record1 = new MiniRecord(rec1.Rank.GetValueOrDefault(), rec1.ReplayTime.TotalMilliseconds, rec1LoginModel?.Nickname ?? rec1.UserId.ToString());
-                record2 = new MiniRecord(rec2.Rank.GetValueOrDefault(), rec2.ReplayTime.TotalMilliseconds, rec2LoginModel?.Nickname ?? rec2.UserId.ToString());
+                var isStuntsTmx = map.IsStuntsMode();
+
+                record1 = new MiniRecord(rec1.Rank.GetValueOrDefault(), isStuntsTmx ? rec1.ReplayScore : rec1.ReplayTime.TotalMilliseconds, rec1LoginModel?.Nickname ?? rec1.UserId.ToString());
+                record2 = new MiniRecord(rec2.Rank.GetValueOrDefault(), isStuntsTmx ? rec2.ReplayScore : rec2.ReplayTime.TotalMilliseconds, rec2LoginModel?.Nickname ?? rec2.UserId.ToString());
             }
             else
             {
@@ -133,13 +135,20 @@ public partial class CompareCommand
             builder.Title = "Record comparison";
 
             var isTMUF = map.Game.IsTMUF();
+            var isStunts = map.IsStuntsMode();
 
-            builder.Description = $"` {record1.Rank} ` **` {new TimeInt32(record1.TimeOrScore).ToString(useHundredths: isTMUF)} `** by **{record1.Nickname}**\n` {record2.Rank} ` **` {new TimeInt32(record2.TimeOrScore).ToString(useHundredths: isTMUF)} `** by **{record2.Nickname}**";
+            string FormatScore(int timeOrScore) => isStunts
+                ? timeOrScore.ToString()
+                : new TimeInt32(timeOrScore).ToString(useHundredths: isTMUF);
 
-            var timeDiff = (record1.TimeOrScore - record2.TimeOrScore) / 1000f;
-            var timeDiffStr = timeDiff.ToString(isTMUF ? "0.00" : "0.000");
+            builder.Description = $"` {record1.Rank} ` **` {FormatScore(record1.TimeOrScore)} `** by **{record1.Nickname}**\n` {record2.Rank} ` **` {FormatScore(record2.TimeOrScore)} `** by **{record2.Nickname}**";
 
-            builder.AddField("Time difference", $"**` {(timeDiff > 0 ? "+" : "")}{timeDiffStr} `**", inline: true);
+            var diff = record1.TimeOrScore - record2.TimeOrScore;
+            var diffStr = isStunts
+                ? diff.ToString()
+                : (diff / 1000f).ToString(isTMUF ? "0.00" : "0.000");
+
+            builder.AddField(isStunts ? "Score difference" : "Time difference", $"**` {(diff > 0 ? "+" : "")}{diffStr} `**", inline: true);
 
             var mapNameStr = $"{map.GetHumanizedDeformattedName()} by {map.Author.GetDeformattedNickname().EscapeDiscord()}";
 

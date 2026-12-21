@@ -70,13 +70,17 @@ public partial class CompareCommand
             builder.Title = "Record comparison";
 
             var isTMUF = map.Game.IsTMUF();
+            var isStunts = map.IsStuntsMode();
 
-            builder.Description = $"**` {wr1.TimeInt32.ToString(useHundredths: isTMUF)} `** by **{wr1.GetPlayerNicknameMdLink()}**\n" +
-                                  $"**` {wr2.TimeInt32.ToString(useHundredths: isTMUF)} `** by **{wr2.GetPlayerNicknameMdLink()}**";
+            builder.Description = $"**` {wr1.GetTimeFormattedToGame()} `** by **{wr1.GetPlayerNicknameMdLink()}**\n" +
+                                  $"**` {wr2.GetTimeFormattedToGame()} `** by **{wr2.GetPlayerNicknameMdLink()}**";
 
-            var timeDiffStr = ((wr1.Time - wr2.Time) / 1000f).ToString(isTMUF ? "0.00" : "0.000");
+            var diff = wr1.Time - wr2.Time;
+            var diffStr = isStunts
+                ? diff.ToString()
+                : (diff / 1000f).ToString(isTMUF ? "0.00" : "0.000");
 
-            builder.AddField("Time difference", $"**` {timeDiffStr} `**", inline: true);
+            builder.AddField(isStunts ? "Score difference" : "Time difference", $"**` {(isStunts && diff > 0 ? "+" : "")}{diffStr} `**", inline: true);
 
             var previousWrAge = wr1.PublishedOn - wr2.PublishedOn;
 
